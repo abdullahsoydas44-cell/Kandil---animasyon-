@@ -1,3 +1,4 @@
 node_modules/
 preview/
 output/*.png
+*.png

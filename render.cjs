@@ -1,20 +1,29 @@
-// Kare kare render: headless Chromium (Playwright) + ffmpeg (H.264)
-// Kullanım:
-//   node render.cjs                         -> tam video (1920x1080, 900 kare) -> output/hicret-gecesi-sevr.mp4
-//   node render.cjs --frames=0,300,600 --scale=0.5 --out=preview   -> sadece PNG önizleme
+// Kare kare render: headless Chromium (Playwright) + ffmpeg (H.264, isteğe bağlı AAC ses)
+// Her kare sabit zaman adımıyla (1/fps sn) üretilir; kareler diske yazılmaz, doğrudan ffmpeg'e akar.
+//
+// Örnekler:
+//   node render.cjs                                    -> index.html, 30 sn -> output/hicret-gecesi-sevr.mp4
+//   node render.cjs --page=karakter.html --duration=20 --mp4=videolar/karakter-deneme.mp4 \
+//        --audio=videolar/karakter-deneme-muzik.wav --keep=0,300,599 --shots=output/karakter
+//   node render.cjs --page=karakter.html --frames=0,300,599 --scale=0.5 --out=preview   -> sadece PNG önizleme
 const http = require('http');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
 const { chromium } = require('playwright');
 
 const args = Object.fromEntries(process.argv.slice(2).map((a) => { const [k, v] = a.replace(/^--/, '').split('='); return [k, v ?? true]; }));
 const ROOT = __dirname;
-const FPS = 30, DURATION = 30, TOTAL = FPS * DURATION;
+const FPS = parseInt(args.fps || '30', 10);
+const DURATION = parseFloat(args.duration || '30');
+const TOTAL = Math.round(FPS * DURATION);
+const PAGE = args.page || 'index.html';
 const scale = parseFloat(args.scale || '1');
 const W = Math.round(1920 * scale), H = Math.round(1080 * scale);
-const outDir = path.join(ROOT, args.out || 'output');
-fs.mkdirSync(outDir, { recursive: true });
+const MP4 = path.resolve(ROOT, args.mp4 || 'output/hicret-gecesi-sevr.mp4');
+const SHOTS = path.resolve(ROOT, args.shots || args.out || 'output');
+const AUDIO = args.audio ? path.resolve(ROOT, args.audio) : null;
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
 const server = http.createServer((req, res) => {
@@ -23,6 +32,7 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' });
   fs.createReadStream(p).pipe(res);
 });
+const run = (cmd, a) => new Promise((ok, no) => spawn(cmd, a, { stdio: 'inherit' }).on('close', (c) => (c === 0 ? ok() : no(new Error(cmd + ' ' + c)))));
 
 (async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -31,13 +41,14 @@ const server = http.createServer((req, res) => {
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'],
   });
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
-  page.on('console', (m) => console.log('[page]', m.text()));
+  page.on('console', (m) => { if (!/GL Driver/.test(m.text())) console.log('[page]', m.text()); });
   page.on('pageerror', (e) => { console.error('[pageerror]', e); process.exit(1); });
-  await page.goto(`http://127.0.0.1:${port}/index.html?w=${W}&h=${H}`);
+  await page.goto(`http://127.0.0.1:${port}/${PAGE}?w=${W}&h=${H}`);
   await page.waitForFunction('window.sceneReady === true', null, { timeout: 0 });
   console.log('debug:', JSON.stringify(await page.evaluate(() => window.debugInfo)));
 
-  const save = (f, buf) => fs.writeFileSync(path.join(outDir, `frame_${String(f).padStart(4, '0')}.png`), buf);
+  fs.mkdirSync(SHOTS, { recursive: true });
+  const save = (f, buf) => fs.writeFileSync(path.join(SHOTS, `frame_${String(f).padStart(4, '0')}.png`), buf);
   const grab = async (f) => Buffer.from((await page.evaluate((f) => window.renderFrame(f), f)).split(',')[1], 'base64');
 
   if (args.frames) {
@@ -47,11 +58,12 @@ const server = http.createServer((req, res) => {
       console.log(`frame ${f} ${Date.now() - t0} ms`);
     }
   } else {
-    const mp4 = path.join(outDir, 'hicret-gecesi-sevr.mp4');
+    fs.mkdirSync(path.dirname(MP4), { recursive: true });
+    const videoOnly = AUDIO ? path.join(os.tmpdir(), `video-${process.pid}.mp4`) : MP4;
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-',
       '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-tune', 'film',
-      '-r', String(FPS), '-movflags', '+faststart', mp4], { stdio: ['pipe', 'inherit', 'inherit'] });
-    const keep = new Set([0, Math.floor(TOTAL / 2), TOTAL - 1, 780]);
+      '-r', String(FPS), '-movflags', '+faststart', videoOnly], { stdio: ['pipe', 'inherit', 'inherit'] });
+    const keep = new Set(String(args.keep || `0,${Math.floor(TOTAL / 2)},${TOTAL - 1}`).split(',').map(Number));
     const start = Date.now();
     for (let f = 0; f < TOTAL; f++) {
       const buf = await grab(f);
@@ -64,7 +76,12 @@ const server = http.createServer((req, res) => {
     }
     ff.stdin.end();
     await new Promise((r) => ff.on('close', r));
-    console.log('MP4:', mp4);
+    if (AUDIO) {
+      await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', videoOnly, '-i', AUDIO, '-map', '0:v:0', '-map', '1:a:0',
+        '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', MP4]);
+      fs.unlinkSync(videoOnly);
+    }
+    console.log('MP4:', MP4);
   }
   await browser.close();
   server.close();
