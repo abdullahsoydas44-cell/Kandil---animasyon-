@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Sayfası — Zamanın Beş Anahtarı</title>
+<style>
+  :root { --ink: #1d2433; --chip: #1f3a68; --bg: #f3efe7; --line: #e1dacd; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #c { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; }
+  header, .grid { position: relative; z-index: 1; }
+  header { padding: 18px 22px 6px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 22px; }
+  header .meta { font: 12px ui-monospace, Menlo, monospace; color: #5b6476; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 8px 22px 22px; }
+  .sec { grid-column: 1 / -1; font-weight: 700; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: #5b6476; margin-top: 6px; }
+  .panel { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: transparent; }
+  .panel.tall { height: 430px; } .panel.sq { height: 290px; }
+  .panel span { position: absolute; z-index: 2; left: 10px; top: 10px; background: var(--chip); color: #fff; font-weight: 700; font-size: 13px; padding: 4px 9px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+</style>
+<script type="importmap">
+{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<header><h1 id="title"></h1><div class="meta" id="meta"></div></header>
+<div class="grid" id="grid"></div>
+<script type="module" src="./sheet.js"></script>
+</body>
+</html>

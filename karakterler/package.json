@@ -1,0 +1,14 @@
+{
+  "name": "kandil-karakterler",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Zamanın Beş Anahtarı — Ali ve Tiktak Three.js karakter modelleri",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "screenshots": "node tools/screenshots.mjs"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}

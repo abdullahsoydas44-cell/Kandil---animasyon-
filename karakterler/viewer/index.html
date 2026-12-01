@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karakter Görüntüleyici — Zamanın Beş Anahtarı</title>
+<style>
+  :root { --panel: rgba(255,255,255,0.86); --ink: #1d2433; --accent: #e9a21f; --line: #d9dde6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #cfe3f4; color: var(--ink); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #ui { position: fixed; top: 12px; left: 12px; width: 260px; background: var(--panel); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; box-shadow: 0 6px 24px rgba(20,30,60,0.12); }
+  #ui h1 { font-size: 15px; margin: 0 0 8px; }
+  #ui label { display: block; font-size: 12px; font-weight: 600; margin: 8px 0 3px; color: #4a5468; }
+  #ui select { width: 100%; padding: 5px 6px; border-radius: 7px; border: 1px solid var(--line); background: #fff; font: inherit; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .row button { flex: 1 1 auto; padding: 5px 7px; border: 1px solid var(--line); background: #fff; border-radius: 7px; font: inherit; font-size: 12px; cursor: pointer; }
+  .row button.on { background: var(--accent); border-color: var(--accent); color: #241600; font-weight: 600; }
+  .check { display: flex; align-items: center; gap: 6px; font-size: 13px; margin-top: 6px; }
+  #stats { margin-top: 10px; font: 12px/1.5 ui-monospace, Menlo, monospace; color: #4a5468; white-space: pre; }
+  body.noui #ui { display: none; }
+  @media (max-width: 600px) { #ui { width: calc(100vw - 24px); max-height: 45vh; overflow: auto; } }
+</style>
+<script type="importmap">
+{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <h1>Zamanın Beş Anahtarı · Karakterler</h1>
+  <label>Karakter</label>
+  <div class="row" id="chars"></div>
+  <label>Görünüş</label>
+  <div class="row" id="views"></div>
+  <label for="pose">Poz</label>
+  <select id="pose"></select>
+  <label for="expr">Yüz ifadesi</label>
+  <select id="expr"></select>
+  <label for="anim">Animasyon</label>
+  <select id="anim"></select>
+  <div class="check"><input type="checkbox" id="skel"><label for="skel" style="margin:0">İskeleti göster</label></div>
+  <div class="check"><input type="checkbox" id="acc" checked><label for="acc" style="margin:0">Aksesuarlar</label></div>
+  <div class="check"><input type="checkbox" id="spin"><label for="spin" style="margin:0">Döndür</label></div>
+  <div class="row" style="margin-top:10px"><button id="glb">GLB indir</button></div>
+  <div id="stats"></div>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
