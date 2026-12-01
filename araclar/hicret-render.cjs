@@ -2,7 +2,7 @@
 //   1) zaman çizelgesi + SRT + TXT (araclar/zamanla.cjs)
 //   2) müzik WAV (ses/hicret-muzik.cjs)
 //   3) parçalı, paralel kare render (render.cjs) → output/hicret/parca-XX.mp4
-//   4) parçaları birleştir + AAC ses → videolar/hicret.mp4
+//   4) parçaları birleştir, GitHub 100 MB sınırı için CRF 20 ile yeniden kodla + AAC ses → videolar/hicret.mp4
 //   5) her sahneden bir ekran görüntüsü → output/hicret/kareler/
 // Kullanım: node araclar/hicret-render.cjs [--isci=3] [--parca=s6]   (--parca: yalnızca o sahnenin parçalarını yeniden üret)
 const fs = require('fs');
@@ -61,7 +61,7 @@ const run = (cmd, a, opts = {}) => new Promise((ok, no) => {
   const list = path.join(OUT, 'liste.txt');
   fs.writeFileSync(list, chunks.map((_, i) => `file 'parca-${String(i).padStart(2, '0')}.mp4'`).join('\n') + '\n');
   await run('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-i', 'videolar/hicret-muzik.wav',
-    '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', 'videolar/hicret.mp4']);
+    '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-tune', 'film', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', 'videolar/hicret.mp4']);
   const n = execFileSync('ffprobe', ['-v', 'error', '-count_packets', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', 'videolar/hicret.mp4']).toString().trim();
   console.log(`BITTI: videolar/hicret.mp4  (${n} kare, beklenen ${total})  toplam ${((Date.now() - t0) / 60000).toFixed(1)} dk`);
   console.log('Kareler:', shots.map((f) => `output/hicret/kareler/frame_${String(f).padStart(4, '0')}.png`).join(' '));
