@@ -29,8 +29,8 @@ export class RigBuilder {
    *       (p: Vector3) => [['kemik', ağırlık], ...]  → verteks başına yumuşak ağırlık
    * group: aksesuar grupları ayrı mesh olur, böylece aç/kapa yapılabilir.
    */
-  add(geo, material, bind, { group = 'govde', post = null } = {}) {
-    this.parts.push({ geo, material, bind, group, post });
+  add(geo, material, bind, { group = 'govde', post = null, morphScale = 1 } = {}) {
+    this.parts.push({ geo, material, bind, group, post, morphScale });
   }
 
   compile() {
@@ -38,7 +38,8 @@ export class RigBuilder {
     const buckets = new Map();
     const p = new THREE.Vector3();
     for (const part of this.parts) {
-      const g = normalizeGeometry(part.geo, part.material.vertexColors);
+      const hasMorph = !!part.geo.morphAttributes?.position?.length;
+      const g = normalizeGeometry(part.geo, part.material.vertexColors, hasMorph);
       const n = g.attributes.position.count;
       const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
       for (let i = 0; i < n; i++) {
@@ -56,6 +57,9 @@ export class RigBuilder {
         const pa = g.attributes.position;
         for (let i = 0; i < n; i++) { p.fromBufferAttribute(pa, i); part.post(p); pa.setXYZ(i, p.x, p.y, p.z); }
         pa.needsUpdate = true;
+        if (hasMorph && part.morphScale !== 1) { // göreli morph farkları da aynı ölçekle büyür
+          for (const a of g.morphAttributes.position) for (let i = 0; i < a.count; i++) a.setXYZ(i, a.getX(i) * part.morphScale, a.getY(i) * part.morphScale, a.getZ(i) * part.morphScale);
+        }
       }
       g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
       g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));

@@ -38,7 +38,7 @@ export function createStage(renderer, { size = 1.6, background = true, shadowSiz
   scene.environment = envMap(renderer);
   scene.environmentIntensity = 0.55;
   if (background) scene.background = skyTexture();
-  scene.add(new THREE.HemisphereLight('#dfeeff', '#a2876a', 0.9));
+  scene.add(new THREE.HemisphereLight('#e6f0ff', '#d4ac8c', 1.0));
   const key = new THREE.DirectionalLight('#fff1dc', 2.6);
   key.position.set(1.6, 3.0, 2.4).multiplyScalar(size);
   key.castShadow = true;

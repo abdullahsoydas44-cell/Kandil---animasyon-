@@ -4,7 +4,7 @@ import { rng } from './geometry.js';
 
 const cache = new Map();
 
-function canvasTex(key, w, h, draw, { repeat = null, srgb = true } = {}) {
+export function canvasTex(key, w, h, draw, { repeat = null, srgb = true } = {}) {
   if (cache.has(key)) return cache.get(key);
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
@@ -57,12 +57,21 @@ export function irisTexture({ outer = '#5e3510', mid = '#b9782a', inner = '#e6b4
     g.addColorStop(0, inner); g.addColorStop(0.45, mid); g.addColorStop(0.85, outer); g.addColorStop(1, '#2a1606');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
     const r = rng(3);
-    for (let i = 0; i < 140; i++) {
+    // kolaret halkası (gözbebeği çevresinde açık renkli tırtıklı halka)
+    ctx.strokeStyle = 'rgba(255,214,140,0.35)'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i <= 64; i++) { const a = (i / 64) * Math.PI * 2, rr = R * (pupil + 0.16 + 0.03 * Math.sin(i * 1.7)); i ? ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr) : ctx.moveTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
+    ctx.stroke();
+    for (let i = 0; i < 320; i++) {
       const a = r() * Math.PI * 2, r0 = R * (pupil + 0.02), r1 = R * (0.6 + r() * 0.35);
       ctx.strokeStyle = r() > 0.5 ? 'rgba(255,220,150,0.18)' : 'rgba(70,35,8,0.22)';
       ctx.lineWidth = 1 + r() * 1.5;
       ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.stroke();
     }
+    // limbus: iris kenarında koyu, yumuşak halka
+    const lg = ctx.createRadialGradient(cx, cy, R * 0.82, cx, cy, R);
+    lg.addColorStop(0, 'rgba(30,15,5,0)'); lg.addColorStop(0.7, 'rgba(30,15,5,0.55)'); lg.addColorStop(1, 'rgba(20,10,4,0.9)');
+    ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#0b0705'; ctx.beginPath(); ctx.arc(cx, cy, R * pupil, 0, Math.PI * 2); ctx.fill();
   });
 }
@@ -160,4 +169,36 @@ export function brushedTexture() {
     const r = rng(9);
     for (let y = 0; y < h; y++) { const v = 110 + r() * 50; ctx.fillStyle = `rgb(${v},${v},${v})`; ctx.fillRect(0, y, w, 1); }
   }, { repeat: [2, 2], srgb: false });
+}
+
+/** Saç tutamı dokusu: tutam boyunca uzanan ince tel çizgileri (tüp UV'sinde v = uzunluk). */
+export function hairStrandTexture() {
+  return canvasTex('hairstrand', 256, 64, (ctx, w, h) => {
+    ctx.fillStyle = '#e6e6e6'; ctx.fillRect(0, 0, w, h);
+    const r = rng(17);
+    for (let i = 0; i < 260; i++) {
+      const x = r() * w, v = 205 + r() * 50;
+      ctx.strokeStyle = `rgb(${v},${v},${v})`; ctx.lineWidth = 0.6 + r() * 1.4;
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.bezierCurveTo(x + (r() - 0.5) * 6, h * 0.33, x + (r() - 0.5) * 6, h * 0.66, x + (r() - 0.5) * 4, h); ctx.stroke();
+    }
+  }, { repeat: [3, 1], srgb: false });
+}
+
+/** Göz akı: önde temiz beyaz, yanlara doğru hafif pembe ve ince damarlar (küre UV'si, ön u=0.25). */
+export function scleraTexture() {
+  return canvasTex('sclera', 512, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#f2d9d2'; ctx.fillRect(0, 0, w, h);
+    const g = ctx.createRadialGradient(w * 0.25, h * 0.5, 0, w * 0.25, h * 0.5, w * 0.2);
+    g.addColorStop(0, '#fbf8f4'); g.addColorStop(0.6, '#f8f2ec'); g.addColorStop(1, 'rgba(248,240,232,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    const r = rng(23);
+    for (let i = 0; i < 26; i++) {
+      const side = r() > 0.5 ? 1 : -1;
+      let x = w * (0.25 + side * (0.2 + r() * 0.05)), y = h * (0.35 + r() * 0.3);
+      ctx.strokeStyle = `rgba(200,80,80,${0.05 + r() * 0.07})`; ctx.lineWidth = 0.6 + r() * 0.8;
+      ctx.beginPath(); ctx.moveTo(x, y);
+      for (let k = 0; k < 6; k++) { x -= side * (4 + r() * 6); y += (r() - 0.5) * 8; ctx.lineTo(x, y); }
+      ctx.stroke();
+    }
+  });
 }

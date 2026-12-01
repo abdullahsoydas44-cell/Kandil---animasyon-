@@ -207,7 +207,7 @@ export function paintFn(geo, fn) {
 }
 
 /** Birleştirme öncesi ortak öznitelik seti: index + position + normal + uv (+ color). */
-export function normalizeGeometry(geo, withColor) {
+export function normalizeGeometry(geo, withColor, keepMorph = false) {
   let g = geo;
   if (!g.index) {
     const n = g.attributes.position.count;
@@ -221,7 +221,7 @@ export function normalizeGeometry(geo, withColor) {
   for (const k of Object.keys(g.attributes)) {
     if (!['position', 'normal', 'uv', ...(withColor ? ['color'] : [])].includes(k)) g.deleteAttribute(k);
   }
-  g.morphAttributes = {};
+  if (!keepMorph) g.morphAttributes = {};
   g.clearGroups();
   return g;
 }

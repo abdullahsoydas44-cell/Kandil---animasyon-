@@ -31,7 +31,7 @@ npm run screenshots  # ekran görüntülerini ve GLB dosyalarını yeniden üret
 | `viewer/sheet.html` | Model sayfası: 15 örnek tek renderer ile çizilir |
 | `viewer/registry.js` | Bütün sahnelerin karakterleri çağırdığı tek kayıt |
 | `tools/serve.mjs`, `tools/screenshots.mjs`, `tools/shot.mjs` | Statik sunucu ve görsel test betikleri |
-| `ekran-goruntuleri/` | Model sayfaları ve görüntüleyici ekran görüntüleri |
+| `ekran-goruntuleri/` | Model sayfaları, görüntüleyici ekran görüntüleri ve `ali-yuz-once-sonra.png` (yüz yenilemesinin karşılaştırması) |
 | `disa-aktarim/ali.glb`, `tiktak.glb` | İskelet ve animasyon klipleriyle glTF 2.0 dışa aktarımı (Blender / Unreal'a aktarılabilir) |
 
 ## Kullanım (sonraki sahneler için)
@@ -51,7 +51,12 @@ ali.update(dt);
 ```
 
 - Aynı dosyadan istenen sayıda örnek oluşturulabilir. Geometri ve malzemeler paylaşılır, her örneğin kendi iskeleti olur.
-- **Ali'nin yüzü:** göz kapakları, bakış, kaşlar (kaldırma ve iç uç) ve parametrik ağız (açıklık, gülümseme, genişlik, yuvarlaklık, kayma, eğiklik). Ayrıntılar `ALI_EXPRESSIONS` içinde.
+- **Ali'nin yüzü:**
+  - Heykel fırçalarıyla şekillendirilmiş kafa: göz çukuru, kaş kemeri, kafaya kaynaşmış burun (köprü, uç, kanatlar, delikler), ağız çevresi, çene ve yanaklar.
+  - Kafa ağında 5 yüz kası biçim hedefi (morph target): `gulumseme`, `cene`, `somurtma`, `buzme`, `yanak`.
+  - Gözlerde kapak kenarı ve kıvrımı, kirpikler, gözün iç köşesi ve damarlı göz akı var. Kaşlar tel tel; dudaklar parametrik.
+  - Ciltte gözenek ve renk geçişleri (allık, burun ucu, çil) var.
+  - Ayrıntılar `ALI_EXPRESSIONS` ve `sculpt()` içinde.
 - **Tiktak'ın yüzü:** göz kapakları, bakış, gaga açıklığı, tepe tüyü ve sol gözün "dürbün" yakınlaştırması. Ayrıca kanat tüyleri ile kuyruk bıçakları yelpaze gibi tek tek açılır, kurma anahtarı sürekli döner ve göğüs saati gerçek saati gösterir.
 - Poz değerleri derece cinsinden Euler açılarıdır (`[x, y, z]`). Dirsek gibi eğik menteşeler için `{ axis, angle }` kullanılır. `sym()` ve `side()` yardımcıları sağ tarafı otomatik olarak aynalar.
 
@@ -59,8 +64,8 @@ ali.update(dt);
 
 | | Ali | Tiktak |
 |---|---|---|
-| Üçgen | 82.748 | 42.012 |
-| Çizim çağrısı | 39 | 37 |
+| Üçgen | 121.118 | 42.012 |
+| Çizim çağrısı | 51 | 37 |
 | Kemik | 42 (beş parmağın her biri 2 kemik) | 36 (5+5 kanat tüyü, 7 kuyruk bıçağı) |
 | Boy | ≈ 1,36 m | ≈ 0,42 m (tepe tüyü dahil) |
 
