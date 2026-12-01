@@ -1,0 +1,23 @@
+{
+  "name": "kandil---animasyon-",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abdullahsoydas44-cell/Kandil---animasyon-.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/abdullahsoydas44-cell/Kandil---animasyon-/issues"
+  },
+  "homepage": "https://github.com/abdullahsoydas44-cell/Kandil---animasyon-#readme",
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}
