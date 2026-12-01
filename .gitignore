@@ -1,0 +1,7 @@
+node_modules/
+preview/
+output/*.png
+output/hicret/
+output/karakter/
+*.png
+videolar/hicret-muzik.wav

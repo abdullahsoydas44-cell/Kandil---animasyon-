@@ -1,0 +1,142 @@
+{
+  "_aciklama": "Hicret ders videosu sahne tanımları. 'sure' saniye cinsindendir. Bir sahneye anlatım MP3'ü eklenince 'ses' alanına yolunu yazın ve 'node araclar/zamanla.cjs' çalıştırın: sahne süresi sesin uzunluğuna (+ 'sesPayi') göre ayarlanır, altyazılar ve SRT yeniden hesaplanır. 'gecis': bir önceki sahneden bu sahneye geçiş türü ('kararma' ya da 'capraz').",
+  "fps": 30,
+  "genislik": 1920,
+  "yukseklik": 1080,
+  "gecisSuresi": 1.2,
+  "sesPayi": 1.2,
+  "altyaziGiris": 0.5,
+  "altyaziCikis": 0.35,
+  "sahneler": [
+    {
+      "id": "s1",
+      "modul": "s1-acilis.js",
+      "baslik": "Açılış",
+      "sure": 15,
+      "gecis": "kararma",
+      "muzik": "acilis",
+      "ses": null,
+      "anlatim": [
+        "Bazen bir yolculuk, sadece bir şehirden diğerine gitmek değildir.",
+        "Bazen bir yolculuk, yepyeni bir başlangıçtır.",
+        "Bugün tarihin yönünü değiştiren bir yolculuğa çıkıyoruz: Hicret."
+      ]
+    },
+    {
+      "id": "s2",
+      "modul": "s2-mekke.js",
+      "baslik": "Mekke'de Zor Günler",
+      "sure": 20,
+      "gecis": "kararma",
+      "muzik": "huzun",
+      "ses": null,
+      "anlatim": [
+        "Mekke'de İslam'ın ilk yıllarıydı.",
+        "Müslümanlar inançları yüzünden alay ediliyor, dışlanıyor, ağır baskılarla karşılaşıyordu.",
+        "Üç yıl süren bir boykot bile yaşamışlardı.",
+        "Ama onlar sabırla inançlarına bağlı kaldılar."
+      ]
+    },
+    {
+      "id": "s3",
+      "modul": "s3-goc.js",
+      "baslik": "Göç Başlıyor",
+      "sure": 20,
+      "gecis": "capraz",
+      "muzik": "yol",
+      "ses": null,
+      "anlatim": [
+        "Bu sırada kuzeydeki Yesrib şehrinden gelen bazı insanlar Müslüman olmuş ve Peygamberimize yardım edeceklerine söz vermişti.",
+        "Bunun üzerine Müslümanlar küçük gruplar hâlinde, çoğu zaman gizlice Yesrib'e göç etmeye başladılar.",
+        "Geride evlerini, mallarını ve hatıralarını bıraktılar."
+      ]
+    },
+    {
+      "id": "s4",
+      "modul": "s4-darunnedve.js",
+      "baslik": "Dârünnedve'de Karar",
+      "sure": 20,
+      "gecis": "kararma",
+      "muzik": "gerilim",
+      "ses": null,
+      "anlatim": [
+        "Mekkeli müşrikler bu durumdan rahatsız oldu.",
+        "Dârünnedve'de toplanıp Peygamberimizi ortadan kaldırmaya karar verdiler.",
+        "Her kabileden bir genç seçilecek ve plan aynı gece uygulanacaktı."
+      ]
+    },
+    {
+      "id": "s5",
+      "modul": "s5-o-gece.js",
+      "baslik": "O Gece",
+      "sure": 20,
+      "gecis": "kararma",
+      "muzik": "gece",
+      "ses": null,
+      "anlatim": [
+        "Ama Allah, Peygamberine hicret etmesini bildirmişti.",
+        "O gece Hz. Ali, Peygamberimizin yatağında yattı.",
+        "Peygamberimiz ise evden çıkarak yakın dostu Hz. Ebubekir ile birlikte yola koyuldu.",
+        "Ancak kuzeye, Yesrib'e doğru değil; tam tersi yöne, güneye gittiler."
+      ]
+    },
+    {
+      "id": "s6",
+      "modul": "s6-sevr.js",
+      "baslik": "Sevr Mağarası",
+      "sure": 25,
+      "gecis": "capraz",
+      "muzik": "sessizlik",
+      "ses": null,
+      "anlatim": [
+        "Sevr Dağı'ndaki bir mağaraya sığındılar ve burada üç gün kaldılar.",
+        "Müşrikler her yeri aradı, mağaranın ağzına kadar geldiler.",
+        "Hz. Ebubekir endişelendiğinde Peygamberimiz ona şöyle dedi: 'Üzülme, Allah bizimle beraberdir.'",
+        "Takipçiler, mağaranın ağzındaki örümcek ağını ve güvercin yuvasını görünce içeride kimse olmadığını düşünüp geri döndüler."
+      ]
+    },
+    {
+      "id": "s7",
+      "modul": "s7-yolculuk.js",
+      "baslik": "Zorlu Yolculuk",
+      "sure": 20,
+      "gecis": "kararma",
+      "muzik": "yol",
+      "ses": null,
+      "anlatim": [
+        "Üç gün sonra güvenilir bir rehberle birlikte, bilinmeyen yollardan, sahil tarafından uzun ve zorlu bir yolculuğa çıktılar.",
+        "Kızgın güneşe, yorgunluğa ve tehlikelere rağmen yollarına devam ettiler."
+      ]
+    },
+    {
+      "id": "s8",
+      "modul": "s8-kuba-medine.js",
+      "baslik": "Kuba ve Medine",
+      "sure": 25,
+      "gecis": "capraz",
+      "muzik": "sevinc",
+      "ses": null,
+      "anlatim": [
+        "Sonunda Medine yakınlarındaki Kuba'ya ulaştılar ve burada İslam'ın ilk mescidi olan Kuba Mescidi'ni inşa ettiler.",
+        "Ardından Yesrib'e geçtiler.",
+        "Şehir halkı onları büyük bir sevinçle karşıladı.",
+        "Artık bu şehrin adı Medine olacaktı.",
+        "Medineli Ensar, Mekkeli Muhacirlere evlerini ve sofralarını açtı; birbirleriyle kardeş oldular."
+      ]
+    },
+    {
+      "id": "s9",
+      "modul": "s9-kapanis.js",
+      "baslik": "Yeni Bir Başlangıç",
+      "sure": 15,
+      "gecis": "capraz",
+      "muzik": "kapanis",
+      "ses": null,
+      "anlatim": [
+        "Hicret, Müslümanlar için yeni bir dönemin başlangıcı oldu.",
+        "Bu yolculuk, Hz. Ömer döneminde Hicri takvimin başlangıcı olarak kabul edildi.",
+        "Peki sence, inandığın değerler uğruna nelerden vazgeçebilirdin?"
+      ]
+    }
+  ]
+}
