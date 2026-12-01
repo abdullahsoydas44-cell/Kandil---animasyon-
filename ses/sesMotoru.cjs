@@ -347,8 +347,167 @@ function writeWav(path, bus) {
 // Türk müziği icrasındaki koma farklarına yakın küçük sent düzeltmeleri
 const HICAZ_RE = {
   D4: { m: 62 }, Eb4: { m: 63, cents: 18 }, Fs4: { m: 66, cents: -14 }, G4: { m: 67 },
-  A4: { m: 69 }, Bb4: { m: 70, cents: 8 }, C5: { m: 72 }, D5: { m: 74 },
+  A4: { m: 69 }, Bb4: { m: 70, cents: 8 }, C5: { m: 72 }, D5: { m: 74 }, Eb5: { m: 75, cents: 18 }, Fs5: { m: 78, cents: -14 }, G5: { m: 79 }, A5: { m: 81 },
+  A3n: { m: 57 }, C4: { m: 60 }, Bb3n: { m: 58 },
   D3: { m: 50 }, A3: { m: 57 }, D2: { m: 38 }, A2: { m: 45 }, G3: { m: 55 }, Bb3: { m: 58 }, G2: { m: 43 }, Fs3: { m: 54 },
 };
 
 module.exports = { SR, createBus, drone, pad, ney, wind, sand, thump, reverb, addBus, fade, measure, master, writeWav, mtof, HICAZ_RE };
+
+// ---------------------------------------------------------------------------
+// Ek sentezler (hicret videosu için eklendi; tekrar kullanılabilir)
+// ---------------------------------------------------------------------------
+// Zarf: [[t, değer], ...] noktaları arasında yumuşak geçiş
+function envelope(points) {
+  return (t) => {
+    if (t <= points[0][0]) return points[0][1];
+    for (let i = 0; i < points.length - 1; i++) {
+      const [t0, v0] = points[i], [t1, v1] = points[i + 1];
+      if (t <= t1) return v0 + (v1 - v0) * smooth((t - t0) / (t1 - t0 || 1));
+    }
+    return points[points.length - 1][1];
+  };
+}
+// Bir bus'ı zarfla çarparak hedefe ekle
+function addWithEnv(dst, src, env, gain = 1) {
+  for (let i = 0; i < dst.n; i++) { const g = env(i / SR) * gain; dst.L[i] += src.L[i] * g; dst.R[i] += src.R[i] * g; }
+}
+// Telli (ud/kanun benzeri) Karplus-Strong. notes: [{t, m, cents?, vel?, pan?}]
+function pluck(bus, notes, { gain = 0.12, decay = 0.996, bright = 0.5, wet = null, wetSend = 0.4, seed = 21 } = {}) {
+  const rnd = mulberry32(seed);
+  for (const nt of notes) {
+    const f = mtof(nt.m + (nt.cents || 0) / 100);
+    const N = Math.max(2, Math.round(SR / f));
+    const buf = new Float32Array(N);
+    for (let i = 0; i < N; i++) buf[i] = (rnd() * 2 - 1);
+    // ilk yumuşatma (parlaklık)
+    for (let k = 0; k < 2; k++) for (let i = 1; i < N; i++) buf[i] = buf[i] * bright + buf[i - 1] * (1 - bright);
+    const i0 = Math.floor(nt.t * SR), len = Math.min(bus.n - i0, Math.floor(3.5 * SR));
+    const pan = nt.pan ?? 0, gl = Math.cos((pan + 1) * Math.PI / 4), gr = Math.sin((pan + 1) * Math.PI / 4);
+    const g = gain * (nt.vel ?? 1);
+    let idx = 0, prev = 0;
+    for (let k = 0; k < len; k++) {
+      const cur = buf[idx];
+      const nxt = buf[(idx + 1) % N];
+      buf[idx] = decay * 0.5 * (cur + nxt);
+      idx = (idx + 1) % N;
+      const y = (cur * 0.8 + prev * 0.2) * g * Math.min(1, k / 30);
+      prev = cur;
+      bus.L[i0 + k] += y * gl; bus.R[i0 + k] += y * gr;
+      if (wet) { wet.L[i0 + k] += y * wetSend; wet.R[i0 + k] += y * wetSend; }
+    }
+  }
+}
+// Bendir/def benzeri vurmalı: hits [{t, type:'dum'|'tek', vel}]
+function frameDrum(bus, hits, { gain = 0.3, wet = null, wetSend = 0.2, seed = 22 } = {}) {
+  const rnd = mulberry32(seed);
+  for (const h of hits) {
+    const i0 = Math.floor(h.t * SR), len = Math.min(bus.n - i0, Math.floor(1.2 * SR));
+    if (len <= 0) continue;
+    const bp = new SVF(); let ph = 0;
+    const dum = h.type !== 'tek';
+    for (let k = 0; k < len; k++) {
+      const t = k / SR;
+      const f = dum ? 62 + 60 * Math.exp(-t * 30) : 190 + 120 * Math.exp(-t * 40);
+      ph += f / SR;
+      const body = Math.sin(TAU * ph) * Math.exp(-t / (dum ? 0.32 : 0.09));
+      const w = rnd() * 2 - 1;
+      const skin = bp.run(w, dum ? 900 : 2400, 1.0).bp * Math.exp(-t / (dum ? 0.03 : 0.04)) * (dum ? 0.5 : 0.9);
+      const y = (body * (dum ? 1 : 0.4) + skin) * gain * (h.vel ?? 1) * Math.min(1, k / 20);
+      bus.L[i0 + k] += y; bus.R[i0 + k] += y * 0.92;
+      if (wet) { wet.L[i0 + k] += y * wetSend; wet.R[i0 + k] += y * wetSend; }
+    }
+  }
+}
+// At nalı (taş zeminde yürüyüş, 4 vuruş). loud(t): 0..1 uzaklık/ses zarfı. Uzaktayken alçak geçiren daha kapalı.
+function hooves(bus, t0, t1, loud, { gain = 0.25, rate = 1.7, horses = 3, seed = 23 } = {}) {
+  const rnd = mulberry32(seed);
+  for (let hz = 0; hz < horses; hz++) {
+    const off = rnd() * 0.6, r = rate * (0.92 + 0.16 * rnd());
+    const pan = (rnd() * 2 - 1) * 0.5;
+    for (let beat = 0; ; beat++) {
+      const t = t0 + off + beat / (r * 4) + (beat % 2 ? 0.03 : 0) + rnd() * 0.012;
+      if (t > t1) break;
+      const L = loud(t); if (L < 0.01) continue;
+      const i0 = Math.floor(t * SR), len = Math.min(bus.n - i0, Math.floor(0.25 * SR));
+      const bp = new SVF(), lp = new SVF(); let ph = 0;
+      const tone = 900 + 700 * rnd(), cutoff = 600 + 4000 * L;
+      for (let k = 0; k < len; k++) {
+        const tt = k / SR;
+        ph += (140 + 60 * Math.exp(-tt * 50)) / SR;
+        const w = rnd() * 2 - 1;
+        let y = bp.run(w, tone, 3).bp * Math.exp(-tt / 0.018) * 1.4 + Math.sin(TAU * ph) * Math.exp(-tt / 0.04) * 0.5;
+        y = lp.run(y, cutoff, 0.7).lp * gain * L * (beat % 4 === 0 ? 1 : 0.8);
+        bus.L[i0 + k] += y * Math.cos((pan + 1) * Math.PI / 4); bus.R[i0 + k] += y * Math.sin((pan + 1) * Math.PI / 4);
+      }
+    }
+  }
+}
+// Ateş/meşale çıtırtısı
+function crackle(bus, t0, t1, { gain = 0.05, density = 18, seed = 24 } = {}) {
+  const rnd = mulberry32(seed);
+  const lp = new SVF();
+  const i0 = Math.floor(t0 * SR), i1 = Math.min(bus.n, Math.floor(t1 * SR));
+  let pop = 0;
+  for (let i = i0; i < i1; i++) {
+    const w = rnd() * 2 - 1;
+    if (rnd() < density / SR) pop = 0.4 + 0.6 * rnd();
+    pop *= 0.985;
+    const roar = lp.run(w, 300, 0.7).lp * 0.35;
+    const y = (w * pop * 0.8 + roar) * gain;
+    bus.L[i] += y; bus.R[i] += y * (0.8 + 0.2 * rnd());
+  }
+}
+// Cırcır böceği (gece ambiyansı)
+function crickets(bus, t0, t1, { gain = 0.012, seed = 25 } = {}) {
+  const rnd = mulberry32(seed);
+  for (let c = 0; c < 3; c++) {
+    const f = 4200 + rnd() * 1200, pan = rnd() * 2 - 1, period = 0.9 + rnd() * 0.7, ph0 = rnd();
+    for (let i = Math.floor(t0 * SR); i < Math.min(bus.n, t1 * SR); i++) {
+      const t = i / SR;
+      const cyc = ((t / period + ph0) % 1);
+      const chirp = cyc < 0.25 ? Math.max(0, Math.sin(TAU * 32 * t)) : 0;
+      const y = Math.sin(TAU * f * t) * chirp * gain * (0.6 + 0.4 * Math.sin(t * 0.3 + c));
+      bus.L[i] += y * (1 - pan) * 0.5; bus.R[i] += y * (1 + pan) * 0.5;
+    }
+  }
+}
+// Kapı gıcırtısı (yumuşak, kısa)
+function creak(bus, t0, dur = 1.6, { gain = 0.04, seed = 26 } = {}) {
+  const rnd = mulberry32(seed);
+  const bp = new SVF(); let ph = 0;
+  for (let k = 0; k < dur * SR; k++) {
+    const i = Math.floor(t0 * SR) + k; if (i >= bus.n) break;
+    const t = k / SR;
+    const f = 180 + 120 * Math.sin(t * 2.1) + 30 * Math.sin(t * 13);
+    ph += f / SR;
+    const saw = 2 * (ph % 1) - 1;
+    const jit = rnd() < 0.002 ? 1 : 0;
+    const y = bp.run(saw + jit, 1200 + 600 * Math.sin(t * 3), 4).bp * smooth(t / 0.2) * smooth((dur - t) / 0.4) * gain;
+    bus.L[i] += y; bus.R[i] += y;
+  }
+}
+// Tremololu, gergin alçak ses kümesi (gerilim)
+function tensionCluster(bus, t0, t1, notes, { gain = 0.04, trem = 6, seed = 27 } = {}) {
+  const table = makeTable(10, 3);
+  const rnd = mulberry32(seed);
+  for (const m of notes) {
+    const f = mtof(m); let pL = rnd(), pR = rnd();
+    for (let i = Math.floor(t0 * SR); i < Math.min(bus.n, t1 * SR); i++) {
+      const t = i / SR;
+      pL += f * 1.002 / SR; pL %= 1; pR += f * 0.998 / SR; pR %= 1;
+      const env = smooth((t - t0) / 2) * smooth((t1 - t) / 2);
+      const tr = 0.65 + 0.35 * Math.sin(TAU * trem * t + m);
+      bus.L[i] += tableRead(table, pL) * gain * env * tr; bus.R[i] += tableRead(table, pR) * gain * env * tr;
+    }
+  }
+}
+module.exports.envelope = envelope;
+module.exports.addWithEnv = addWithEnv;
+module.exports.pluck = pluck;
+module.exports.frameDrum = frameDrum;
+module.exports.hooves = hooves;
+module.exports.crackle = crackle;
+module.exports.crickets = crickets;
+module.exports.creak = creak;
+module.exports.tensionCluster = tensionCluster;
