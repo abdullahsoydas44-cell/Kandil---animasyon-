@@ -51,7 +51,7 @@ async function download(url, file) {
 
 const bal = await api('GET', '/user/balance');
 log('bakiye:', bal.balance);
-if (bal.balance <= 0) { console.error('Tripo API bakiyesi 0. platform.tripo3d.ai → API kredisi yükleyin.'); process.exit(2); }
+if (bal.balance <= 0) log('uyarı: API bakiyesi 0 görünüyor, yine de deneniyor');
 
 // Tripo çok açılı sırası: [ön, sol, arka, sağ]. Yan görünüş karakterin sol tarafını gösteriyor; sağ yok.
 const views = ['on', 'yan', 'arka'].map((v) => path.join(ROOT, 'tripo', 'girdi', `${name}-${v}.png`));
