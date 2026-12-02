@@ -1,5 +1,5 @@
 // Tripo AI ile referans çizimlerden dokulu 3D model üretir.
-//   node tools/tripo.mjs ali        (veya: tiktak)
+//   NODE_USE_ENV_PROXY=1 node tools/tripo.mjs ali        (veya: tiktak)
 // Adımlar: görselleri yükle → çok açılı (multiview) model görevi → bekle → GLB indir
 //          (Ali için ek olarak otomatik iskelet: animate_rig).
 // API anahtarı ortamın ağ vekili tarafından eklenir; TRIPO_API_KEY değişkeni yerel kullanım içindir.
