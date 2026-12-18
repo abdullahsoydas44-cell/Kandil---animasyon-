@@ -41,7 +41,7 @@ Aynı Kandilcik'in tek görselini üret: SAĞ görünüş, kandil resmin SAĞINA
 
 ## 2. Zeynep
 
-> Önce başörtüsü kararını ver (01-karakterler.md, 2). Aşağıdaki istem **A seçeneği** (günlük sahnelerde saç açık, örgülü) içindir. B seçeneğinde "Saç: …" cümlesini "Sade, açık renkli bir başörtüsü takıyor; yüzü açık." ile değiştir.
+> Karar A: günlük sahnelerde saç açık ve örgülü. Namaz sahneleri için ayrı istem aşağıda (2c).
 
 ### 2a. Model sayfası
 ```
@@ -61,6 +61,12 @@ Aynı Zeynep'in aynı pozda tek görselini üret: ARKADAN görünüş, tüm vüc
 ```
 ```
 Aynı Zeynep'in aynı pozda tek görselini üret: SAĞ görünüş, Zeynep resmin SAĞINA bakıyor, tam yandan profil, tüm vücut, kollar hafif açık. Elinde eşya yok, düz açık gri zemin, eşit ışık, yazı yok, dikey 9:16.
+```
+
+### 2c. Namaz sahneleri için ek görünüş (sonra)
+Günlük model onaylandıktan sonra:
+```
+Onayladığımız Zeynep karakterinin aynı yüzü ve aynı oranlarıyla, namaz kılmaya hazır hâlini üret: başında yüzü açık bırakan beyaz, sade bir namaz örtüsü, üzerinde bileklere ve ayak bileklerine kadar uzanan açık renkli sade bir namaz elbisesi. Ayakta, kollar hafif açık (A pozu), önden tüm vücut, düz açık gri zemin, eşit ışık, yazı yok, dikey 9:16. Sonra aynı kıyafetle SOL (resmin soluna bakıyor), ARKA ve SAĞ (resmin sağına bakıyor) görünüşleri ayrı görseller olarak üret.
 ```
 
 ---

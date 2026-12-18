@@ -129,7 +129,7 @@ Dizi kitabı onayı
 ## 11. Açık sorular
 
 1. Serinin resmî adı ne olacak? (Çalışma adı: *Kandilcik ile Zeynep*.)
-2. Zeynep'in günlük görünümünde başörtüsü olsun mu? (Bkz. 01-karakterler.md, 2.)
+2. ~~Zeynep'in başörtüsü~~ → **Karar: A.** Günlük sahnelerde saçı açık ve örgülü, namazda beyaz örtü.
 3. İlk bölümü kanalda ne zaman yayınlamak istiyorsun?
 4. Bölüm 8 için rivayetleri kontrol edecek bir ilahiyatçı var mı?
 5. Astara aracını hangi iş için kullanıyorsun?

@@ -30,11 +30,7 @@
 | Beden dili | Düşünürken örgüsünün ucunu çeker, heyecanlanınca parmak uçlarında zıplar. |
 | Ses | Parlak, net, enerjik; 8–10 yaş. ElevenLabs'te **sentetik olarak tasarlanır**, gerçek bir çocuk sesi klonlanmaz. |
 
-**Başörtüsü kararı (sana kalmış):**
-- **A) Öneri:** Günlük sahnelerde saçı açık ve örgülü; namaz sahnelerinde beyaz bir namaz örtüsü takar ve uzun kıyafet giyer.
-- **B)** Bütün sahnelerde sade bir başörtüsü.
-
-Seçim karakterin bütün model sayfalarını etkilediği için **görsel üretmeden önce** karar verilmelidir.
+**Başörtüsü kararı: A (onaylandı).** Günlük sahnelerde saçı açık ve örgülü. Namaz sahnelerinde beyaz bir namaz örtüsü takar ve uzun kıyafet giyer. Namaz örtülü hâli için ayrı bir model sayfası hazırlanacak.
 
 ## 3. Boy karşılaştırması
 
