@@ -23,6 +23,7 @@
 - **Ev ve mahalle:** Zeynep'in evi, avlulu bir Anadolu mahallesi, okul, mahalle camisinin avlusu ve bahçe. Mekânlar az ama sıcak; bütün bölümlerde yeniden kullanılır.
 - **Kandilcik'in sırrı:** Kandilcik sadece Zeynep'in yanında konuşur. Alevi duygularını gösterir: sevinçte büyür, utanınca küçülür, korkunca titrer. **Alev bir ödül ya da büyü sayacı değildir.** İyilik yapınca "puan kazanılmaz".
 - **Işık Hikâyeleri:** Kandilcik, alevini duvara tutarak gölge-ışık resimleriyle hikâye anlatabilir. "Örnek İnsanlar" bölümleri bu görsel dille anlatılır. Bu dil hem üretimi kolaylaştırır hem de kişileri göstermemeyi doğal kılar (bkz. 7).
+- **Sezonun sırrı:** Kandilcik'in altında eski bir kazıma var: **"Z · 1965"**. Kandilcik geçmişini hatırlamıyor; babaanne bir şey biliyor ama söylemiyor. Her bölümde küçük bir ipucu çıkar. Sezon finalinde Kandilcik'in, babaannenin çocukluk dostu olduğu ortaya çıkar (babaannenin adı da Zeynep).
 - **Kurgu ile bilgi ayrımı:** Konuşan kandil kurgudur. Ayet, hadis, rivayet ve ibadet bilgisi ise sade "Bilgi Kartı" tasarımıyla ve kaynağıyla verilir.
 
 ## 3. Karakterler
@@ -61,7 +62,7 @@ Ayrıntılı tasarım: [01-karakterler.md](01-karakterler.md). Görsel istemleri
 
 | # | Çalışma adı | Değer | Kısa özet | İçindeki ibadet / bilgi |
 |---|---|---|---|---|
-| 1 | Kandilcik Uyanıyor | Paylaşmak | Zeynep kandili bulur. Elektrik kesilince mahallede herkes karanlıkta kalır; Kandilcik ışığını paylaştıkça azalmadığını gösterir. | — |
+| 1 | [Kandilcik Uyanıyor](bolum-01-kandilcik-uyaniyor.md) | Paylaşmak | Fırtınada elektrikler kesilir; Zeynep sandıkta konuşan kandili bulur. Yarışma fenerlerini komşu çocuğa vermek istemez; sonra ışığın paylaşınca azalmadığını keşfeder. | Bilgi kartı: "kendisi için istediğini kardeşi için de istemek" hadisi (doğrulanacak) |
 | 2 | Sözün Ağırlığı | Doğruluk | Zeynep kırdığı vazoyu saklamak için küçük bir yalan söyler; yalan büyüdükçe Kandilcik'in alevi titrer. | Bilgi kartı: doğruluğa dair doğrulanmış bir ayet veya hadis |
 | 3 | Kayıp Teşekkür | Şükür | "Yeni bir şey" isteyen Zeynep, bir günde sahip olduklarını saymaya başlar. | Şükür ve dua |
 | 4 | Vakit Saati | Düzen ve sorumluluk | Zeynep her işi "sonra" der; Kandilcik ile bir vakit saati icat ederler. | Beş vakit namaz ve abdest (5. sınıf Namaz ünitesiyle uyumlu) |
